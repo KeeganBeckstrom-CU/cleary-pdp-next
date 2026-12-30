@@ -1,0 +1,72 @@
+// Cleary Pitching service worker.
+// Files with a fingerprint in the name never change, so they are saved once and served from the phone.
+// The page itself still comes from the network first, so everyone gets a new version right away.
+const BUILD = '6e0da5fa2f';
+const CORE = ['clubhouse.b1dd5cadea.webp','clubhouse-phone.24d3bcc487.webp','fonts/barlow-condensed-latin-600-normal.woff2','fonts/barlow-condensed-latin-700-normal.woff2','fonts/barlow-latin-400-normal.woff2','fonts/barlow-latin-500-normal.woff2','fonts/barlow-latin-600-normal.woff2','fonts/barlow-latin-700-normal.woff2','supabase.1b1f9fe020.js','looks.5dbb39e583.css','app.94a1ef650c.css','part-1.b0e1d19aaa.js','part-2.211682b7c9.js','part-3.a118ed000c.js','part-4.1975c74786.js','part-5.cd4e5b560c.js','part-6.939ec79922.js','part-7.86a3a69be6.js','part-8.df91ab1dd2.js','part-9.2fadd9cefb.js','part-10.be5c2b1727.js','part-11.2f4ac65e99.js','part-12.12d0dd324f.js','part-13.e75604730b.js'];
+const OLD = [];   // caches of the app this one replaces
+const FILES = 'cu-files-v1-pdpnext', SHELL = 'cu-shell-v2-pdpnext', PAGE = new URL('./', self.registration.scope).href;
+const STAMPED = /\.[0-9a-f]{10}\.[a-z0-9]+$|\/img\/[0-9a-f]{10}\.[a-z]+$|\/fonts\/[^/]+\.woff2$/;
+
+self.addEventListener('install', e => {
+  self.skipWaiting();
+  // save the page too, so the app opens offline even right after the very first visit
+  e.waitUntil(caches.open(SHELL).then(c => fetch(PAGE, { cache: 'no-store' }).then(r => r.ok && c.put(PAGE, r))).catch(() => {}));
+  e.waitUntil(caches.open(FILES).then(async c => {
+    const have = new Set((await c.keys()).map(r => new URL(r.url).pathname));
+    await Promise.all(CORE.map(u => new URL(u, self.registration.scope)).filter(u => !have.has(u.pathname)).map(u => c.add(u.href).catch(() => {})));
+  }));
+});
+self.addEventListener('activate', e => e.waitUntil((async () => {
+  const names = await caches.keys();
+  await Promise.all(names.filter(n => OLD.includes(n)).map(n => caches.delete(n)));   // the old app's copy
+  const c = await caches.open(FILES), keep = new Set(CORE.map(u => new URL(u, self.registration.scope).pathname));
+  // code from older versions goes; pictures and fonts stay
+  await Promise.all((await c.keys()).filter(r => /\.(js|css)$/.test(new URL(r.url).pathname) && !keep.has(new URL(r.url).pathname)).map(r => c.delete(r)));
+  await self.clients.claim();
+})()));
+
+async function page(e, r) {
+  const shell = await caches.open(SHELL), saved = await shell.match(PAGE);
+  const net = fetch(r.url, { cache: 'no-store', credentials: 'same-origin' }).then(async res => { if (res.ok) await shell.put(PAGE, res.clone()); return res; });
+  e.waitUntil(net.catch(() => {}));
+  if (!saved) return net;
+  // weak signal: after 2.5 seconds open the saved copy; the app checks version.json and refreshes itself if it is behind
+  return Promise.race([net.catch(() => saved), new Promise(ok => setTimeout(() => ok(saved), 2500))]);
+}
+self.addEventListener('fetch', e => {
+  const r = e.request; if (r.method !== 'GET') return;
+  const u = new URL(r.url); if (u.origin !== self.location.origin || !u.href.startsWith(self.registration.scope)) return;
+  if (STAMPED.test(u.pathname)) {
+    e.respondWith(caches.open(FILES).then(async c => { const hit = await c.match(u.origin + u.pathname); if (hit) return hit; const res = await fetch(r); if (res.ok) c.put(u.origin + u.pathname, res.clone()); return res; }));
+  } else if (r.mode === 'navigate' && (u.origin + u.pathname) === PAGE) {
+    e.respondWith(page(e, r));
+  } else if (u.pathname.endsWith('version.json')) {
+    e.respondWith(fetch(r.url, { cache: 'no-store' }));
+  }
+});
+
+self.addEventListener('push', e => {
+  let d = {};
+  try { d = e.data ? e.data.json() : {}; } catch (_) { d = { body: e.data && e.data.text() }; }
+  e.waitUntil(self.registration.showNotification(d.title || 'Cleary Pitching', {
+    body: d.body || "Today's throwing work is ready. Get it done and log it.",
+    icon: 'icon-192.png',
+    badge: 'icon-192.png',
+    tag: d.tag || 'cleary-morning',
+    renotify: true,
+    requireInteraction: true,
+    timestamp: Date.now(),
+    data: { url: d.url || 'index%20Cleary.html#daily-work' }
+  }));
+});
+
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  const url = new URL(e.notification.data && e.notification.data.url || 'index%20Cleary.html#daily-work', self.registration.scope).href;
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(ws => {
+    for (const w of ws) {
+      if (w.url.startsWith(self.registration.scope) && 'focus' in w) { w.navigate(url).catch(() => {}); return w.focus(); }
+    }
+    return self.clients.openWindow(url);
+  }));
+});
