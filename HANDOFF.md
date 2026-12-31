@@ -53,3 +53,9 @@ These were tested only with a stand-in database.
 ## Undo
 
 In `Cleary-PDP-s`, commit `195a890` is the live version from before the new look and scouting sheet. Restore its files in a new commit and push `main`; do not rewrite history. Lineups and notes are in the database, so they stay.
+
+## Chat and phone alerts (Dec 31, 2026, test site only until Keegan says go)
+- Code: last script in cleary-pdp-s `app/index Cleary.html` ("Chat and alerts"), styles at the end of `screens/screens.css`. Class names start with `nc-` because `ct-` is taken by Coach's Cheats and the old chat.
+- Database: `push/chat.sql` (safe to run twice). Everything goes through its functions; the tables are closed. Until it has been run, the app keeps the old chat and shows no bell.
+- Sender: `push/functions/notify` (Verify JWT off, secret VAPID_PRIVATE). The 9 AM and Monday words are in `push/words.mjs`; both change Cleary only.
+- Going live: 1) Keegan runs chat.sql, 2) Keegan deploys notify, 3) push the app. The preview uses made-up pitchers kept on the phone.
