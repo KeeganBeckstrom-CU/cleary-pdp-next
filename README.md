@@ -35,6 +35,10 @@ Build with `--live` and publish the contents of `docs` in place of the site file
 `index Cleary.html` stays as a forwarder, so old links, home-screen icons and notifications still work.
 The site must stay on the same github.io address as the Pitching Lab, because it reads the Lab's data from there.
 
+## The refreshed look
+
+`screens/screens.css` and `screens/screens.js` sit on top of the original app: a title bar, a bottom bar on phones, cleaner cards and rows. Every button runs the app's own code. The build adds them last; edit them and rebuild.
+
 ## Redesigns
 
 `redesigns/` has three working previews of a new look. See its README.

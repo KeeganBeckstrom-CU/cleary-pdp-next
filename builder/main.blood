@@ -57,6 +57,10 @@ priv fn improve(html: str, live: bool, build: str) -> str fails { pdp_build.page
 priv fn build(src: str, assets: str, out: str, tool: str, live: bool) -> str needs { std.sys.Fs, std.sys.Process } fails { std.sys.IoError, std.sys.Nonzero, std.Malformed, pdp_build.page.PatchMiss } {
     let original = std.sys.Fs.read_text(std.path.join(src, PAGE))?
     let html = improve(original, live, "__BUILD__")?
+    // The refreshed look rides on top of the original: its styles load last and its script runs last.
+    let look_css = std.sys.Fs.read_text(std.path.join(assets, "../screens/screens.css"))?
+    let look_js = std.sys.Fs.read_text(std.path.join(assets, "../screens/screens.js"))?
+    html = pdp_build.page.patch(html, "screens", "</body>", "<style id=\"screensCss\">$look_css</style>\n<script>$look_js</script>\n</body>")?
     let work = std.path.join(out, ".work")
     std.sys.Fs.remove_tree(out)?
     std.sys.Fs.make_dir_all(work)?
@@ -74,6 +78,7 @@ priv fn build(src: str, assets: str, out: str, tool: str, live: bool) -> str nee
 
     let images: Vec<pdp_build.page.Image> = []
     let page = std.bytes.Bytes.with_capacity(400_000)
+    let sheets = ""   // the style sheets that follow app.css, in order
 
     let fonts_text = std.sys.Fs.read_text(std.path.join(assets, "fonts.css"))?
     for f in std.sys.Fs.list(std.path.join(assets, "fonts"))? {
@@ -111,11 +116,13 @@ priv fn build(src: str, assets: str, out: str, tool: str, live: bool) -> str nee
             let slot = "@@JS${n}@@"
             page.push_str("<script defer src=\"$slot\"></script>")
             pending.push(pdp_build.page.lift_images(b.body, mut images)?)
-        } else if b.attrs.contains("lkLooksCss") {
-            let css = shrink(tool, work, "looks.css", pdp_build.page.lift_images(b.body, mut images)?)?
+        } else if b.attrs.contains("lkLooksCss") || b.attrs.contains("screensCss") {
+            let kind = if b.attrs.contains("screensCss") { "screens" } else { "looks" }
+            let css = shrink(tool, work, "${kind}.css", pdp_build.page.lift_images(b.body, mut images)?)?
             let bytes = std.bytes.of_str(css)
-            let name = pdp_build.page.stamped("looks.css", bytes.view_of())
-            page.push_str("<link rel=\"stylesheet\" id=\"lkLooksCss\" href=\"$name\">")
+            let name = pdp_build.page.stamped("${kind}.css", bytes.view_of())
+            let id = if kind == "screens" { "screensCss" } else { "lkLooksCss" }
+            sheets = "$sheets<link rel=\"stylesheet\" id=\"$id\" href=\"$name\">"
             core.push(name.clone())
             put(out, name, move bytes)?
         } else {
@@ -129,7 +136,7 @@ priv fn build(src: str, assets: str, out: str, tool: str, live: bool) -> str nee
 
     let css = std.bytes.of_str(shrink(tool, work, "app.css", head_css)?)
     let css_name = pdp_build.page.stamped("app.css", css.view_of())
-    doc = pdp_build.page.patch(doc, "css slot", "@@CSS@@", css_name)?
+    doc = pdp_build.page.patch(doc, "css slot", "<link rel=\"stylesheet\" href=\"@@CSS@@\">", "<link rel=\"stylesheet\" href=\"$css_name\">$sheets")?
     core.push(css_name.clone())
     put(out, css_name, move css)?
 
