@@ -1,8 +1,8 @@
 // Cleary Pitching service worker.
 // Files with a fingerprint in the name never change, so they are saved once and served from the phone.
 // The page itself still comes from the network first, so everyone gets a new version right away.
-const BUILD = '43de88b0e8';
-const CORE = ['clubhouse.b1dd5cadea.webp','clubhouse-phone.24d3bcc487.webp','fonts/barlow-condensed-latin-600-normal.woff2','fonts/barlow-condensed-latin-700-normal.woff2','fonts/barlow-latin-400-normal.woff2','fonts/barlow-latin-500-normal.woff2','fonts/barlow-latin-600-normal.woff2','fonts/barlow-latin-700-normal.woff2','supabase.1b1f9fe020.js','looks.5dbb39e583.css','screens.49dcc0b555.css','app.292893a70d.css','part-1.118d0321b9.js','part-2.bd4fa2e6c2.js','part-3.a118ed000c.js','part-4.56b31676ba.js','part-5.8612dd5203.js','part-6.939ec79922.js','part-7.13ca4ea385.js','part-8.f9ee785afc.js','part-9.2fadd9cefb.js','part-10.be5c2b1727.js','part-11.2f4ac65e99.js','part-12.12d0dd324f.js','part-13.e75604730b.js','part-14.70e83393e6.js','part-15.4f93e21929.js'];
+const BUILD = 'c26ab70607';
+const CORE = ['clubhouse.b1dd5cadea.webp','clubhouse-phone.24d3bcc487.webp','fonts/barlow-condensed-latin-600-normal.woff2','fonts/barlow-condensed-latin-700-normal.woff2','fonts/barlow-latin-400-normal.woff2','fonts/barlow-latin-500-normal.woff2','fonts/barlow-latin-600-normal.woff2','fonts/barlow-latin-700-normal.woff2','supabase.1b1f9fe020.js','looks.5dbb39e583.css','screens.361d7fe818.css','app.94a1ef650c.css','part-1.e24ec6f206.js','part-2.118d0321b9.js','part-3.bd4fa2e6c2.js','part-4.a118ed000c.js','part-5.68f09fcc0c.js','part-6.8612dd5203.js','part-7.939ec79922.js','part-8.13ca4ea385.js','part-9.f9ee785afc.js','part-10.2fadd9cefb.js','part-11.be5c2b1727.js','part-12.2f4ac65e99.js','part-13.12d0dd324f.js','part-14.b531050169.js','part-15.70e83393e6.js','part-16.fa2608fda1.js'];
 const OLD = [];   // caches of the app this one replaces
 const FILES = 'cu-files-v1-pdpnext', SHELL = 'cu-shell-v2-pdpnext', PAGE = new URL('./', self.registration.scope).href;
 const STAMPED = /\.[0-9a-f]{10}\.[a-z0-9]+$|\/img\/[0-9a-f]{10}\.[a-z]+$|\/fonts\/[^/]+\.woff2$/;

@@ -2,7 +2,7 @@
 
 A faster copy of the Cleary Pitching app. This is the preview; the live app is built in its own repo.
 
-- `docs/` the built site. This copy has **no database address**, so it cannot touch team data. It saves to the browser only, under its own names, apart from the live app's.
+- `docs/` the built site. You can sign in and it reads the team database, but `builder/preview.js` answers every save itself, so nothing here changes team data. It keeps its own browser storage, apart from the live app's.
 - `builder/` the build tool, written in Blood. `static/` holds the WebP backgrounds, fonts, sign-in library and service worker.
 
 ## Try it on a phone
