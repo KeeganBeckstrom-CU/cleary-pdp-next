@@ -1,7 +1,7 @@
-/// Builds the fast version of the Cleary PDP from the original one-file app.
+/// Builds the fast version of a pitching app from its one-file source. What differs between teams is in site.blood.
 namespace pdp_build
 
-const PAGE: str = "index Cleary.html"
+const PAGE: str = pdp_build.site.PAGE
 const DB_URL: str = "https://bxnxbyulbjnlkydcmppn.supabase.co"
 
 struct BadArgs { say: str }
@@ -41,11 +41,17 @@ priv fn improve(html: str, live: bool, build: str) -> str fails { pdp_build.page
     // Fonts and the sign-in library come from this site, not Google and jsDelivr.
     h = pdp_build.page.patch(h, "font link", "<link href=\"https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&family=Permanent+Marker&family=Caveat:wght@600;700&display=swap\" rel=\"stylesheet\">\n", "")?
     h = pdp_build.page.patch(h, "font preconnect", "<link rel=\"preconnect\" href=\"https://fonts.googleapis.com\">\n<link rel=\"preconnect\" href=\"https://fonts.gstatic.com\" crossorigin>\n", "")?
-    if live { h = pdp_build.page.patch(h, "db preconnect", "<title>Cleary Pitcher Throwing Schedule</title>", "<title>Cleary Pitcher Throwing Schedule</title>\n<link rel=\"preconnect\" href=\"$DB_URL\" crossorigin>")? }
+    if live { h = pdp_build.page.patch(h, "db preconnect", pdp_build.site.TITLE, "${pdp_build.site.TITLE}\n<link rel=\"preconnect\" href=\"$DB_URL\" crossorigin>")? }
     // Without --live the database address is left out, so the copy runs on its own and cannot touch team data.
     if !live { h = pdp_build.page.patch(h, "database", "window.WLN_SUPABASE_URL = '$DB_URL';", "window.WLN_SUPABASE_URL = '';")? }
     // Every site on one github.io address shares browser storage. The preview keeps its own, apart from the live app's.
     if !live { h = pdp_build.page.patch(h, "own storage", "window.PDP_TEAM = 'cu';", "(function(){ var P=Storage.prototype,K='pdpnext:'; ['getItem','setItem','removeItem'].forEach(function(n){ var f=P[n]; P[n]=function(k,v){ return n==='setItem'?f.call(this,K+k,v):f.call(this,K+k); }; }); })();\nwindow.PDP_TEAM = 'cu';")? }
+    // Links in sign-up and password emails keep the address the database already allows; that page forwards here.
+    if live {
+        let old_page = "location.origin+location.pathname.replace(/[^/]*$$/,'${pdp_build.site.LINK}')"
+        h = pdp_build.page.patch(h, "sign-up link", "emailRedirectTo:location.origin+location.pathname", "emailRedirectTo:$old_page")?
+        h = pdp_build.page.patch(h, "password link", "redirectTo:location.origin+location.pathname}", "redirectTo:$old_page}")?
+    }
     let mark = "window.APP_BUILD='"
     let at = h.find(mark) ?? 0
     let end = h.find_from("'", at + mark.len()) ?? 0
@@ -68,11 +74,12 @@ priv fn build(src: str, assets: str, out: str, tool: str, live: bool) -> str nee
     // Everything the service worker saves up front, so the second visit is nearly free.
     let core: Vec<str> = []
     // Large backgrounds: same pictures as WebP, with the fingerprint in the name.
-    for name in ["clubhouse", "clubhouse-phone", "tex/wood", "tex/cork", "tex/hardboard", "tex/brick", "tex/whiteboard"] {
+    for old in pdp_build.site.PICTURES {
+        let name: str = old[0..old.len() - 4]
         let bytes = std.sys.Fs.read(std.path.join(assets, "${name}.webp"))?
         let new = pdp_build.page.stamped("${name}.webp", bytes.view_of())
-        html = html.replace("${name}.jpg", new)
-        if name.starts_with("clubhouse") { core.push(new.clone()) }
+        html = html.replace(old, new)
+        if !name.starts_with("tex/") { core.push(new.clone()) }
         put(out, new, move bytes)?
     }
 
@@ -155,20 +162,22 @@ priv fn build(src: str, assets: str, out: str, tool: str, live: bool) -> str nee
     doc = pdp_build.page.patch(doc, "build slot", "__BUILD__", id)?
     std.sys.write_text(std.path.join(out, "index.html"), doc)?
     // Old links, home-screen icons and notifications open "index Cleary.html"; send them on.
-    std.sys.write_text(std.path.join(out, PAGE), "<!DOCTYPE html><meta charset=\"utf-8\"><title>Cleary Pitching</title><script>location.replace('./'+location.search+location.hash)</script><meta http-equiv=\"refresh\" content=\"1; url=./\"><body style=\"background:#002B5C\">\n")?
+    // It refreshes the browser's copy of "./" first: that copy may still be the old page that points back here.
+    std.sys.write_text(std.path.join(out, PAGE), "<!DOCTYPE html><meta charset=\"utf-8\"><title>${pdp_build.site.NAME}</title><script>(function(){ var go=function(){ if(go.d) return; go.d=1; location.replace('./'+location.search+location.hash); }; fetch('./',{cache:'reload'}).then(go,go); setTimeout(go,4000); })()</script><noscript><meta http-equiv=\"refresh\" content=\"1; url=./\"></noscript><body style=\"background:${pdp_build.site.BACK}\">\n")?
     std.sys.write_text(std.path.join(out, "version.json"), "{\"build\": \"$id\"}")?
 
     let list = std.text.join(core, "','")
     let sw = std.sys.Fs.read_text(std.path.join(assets, "sw.js"))?
     sw = pdp_build.page.patch(sw, "sw build", "__BUILD__", id)?
     sw = pdp_build.page.patch(sw, "sw files", "__CORE__", "['$list']")?
-    sw = pdp_build.page.patch(sw, "sw cache names", "__NS__", if live { "" } else { "-pdpnext" }, 2)?
+    sw = pdp_build.page.patch(sw, "sw cache names", "__NS__", if live { pdp_build.site.CACHE } else { "-pdpnext" }, 2)?
     sw = pdp_build.page.patch(sw, "sw old caches", "__OLD__", if live { "['cu-shell']" } else { "[]" })?
     std.sys.write_text(std.path.join(out, "sw.js"), sw)?
 
-    for name in ["manifest.webmanifest", ".nojekyll", "favicon.png", "apple-touch-icon.png", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "cu-logo.svg", "cu-logo.png", "cu-logo-hd.png", "push/recap_core.mjs", "fest/clip.webp", "fest/feast.webp", "fest/pumpkins.webp", "fest/tban.webp", "fest/tree.webp", "fest/turkey.webp", "fest/xban.webp"] {
+    // A live build goes into a repo that already has these.
+    if !live { for name in ["manifest.webmanifest", ".nojekyll", "favicon.png", "apple-touch-icon.png", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "cu-logo.svg", "cu-logo.png", "cu-logo-hd.png", "push/recap_core.mjs", "fest/clip.webp", "fest/feast.webp", "fest/pumpkins.webp", "fest/tban.webp", "fest/tree.webp", "fest/turkey.webp", "fest/xban.webp"] {
         put(out, name, std.sys.Fs.read(std.path.join(src, name))?)?
-    }
+    } }
     std.sys.Fs.remove_tree(work)?
     let kind = if live { "LIVE: uses the team database" } else { "preview: no database" }
     "built $id ($kind)\npage ${doc.len()} bytes, ${pending.len()} scripts, ${images.len()} images lifted out of the page\n"

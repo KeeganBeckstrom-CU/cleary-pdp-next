@@ -1,6 +1,6 @@
 # Cleary PDP, fast build
 
-A faster copy of the Cleary Pitching app. The original repo is only read, never changed.
+A faster copy of the Cleary Pitching app. This is the preview; the live app is built in its own repo.
 
 - `docs/` the built site. This copy has **no database address**, so it cannot touch team data. It saves to the browser only, under its own names, apart from the live app's.
 - `builder/` the build tool, written in Blood. `static/` holds the WebP backgrounds, fonts, sign-in library and service worker.
@@ -29,11 +29,9 @@ If an edit no longer matches the app's code, the build stops and names it. If a 
 5. Fonts and the sign-in library come from this site, not Google and jsDelivr.
 6. The app opens offline, and on a weak signal it opens the saved copy after 2.5 seconds.
 
-## Going live later
+## Live since December 31, 2026
 
-Build with `--live` and publish the contents of `docs` in place of the site files. Keep `push/` and `.github/`: the reminders run from them.
-`index Cleary.html` stays as a forwarder, so old links, home-screen icons and notifications still work.
-The site must stay on the same github.io address as the Pitching Lab, because it reads the Lab's data from there.
+The live app is now built this way in its own repo. [Cleary-PDP-s](https://github.com/KeeganBeckstrom-CU/Cleary-PDP-s) and [WLN-Pitching](https://github.com/KeeganBeckstrom-CU/WLN-Pitching) each hold their app source in `app/`, the builder and `build.sh`. Make changes there; this repo is only a preview.
 
 ## The refreshed look
 

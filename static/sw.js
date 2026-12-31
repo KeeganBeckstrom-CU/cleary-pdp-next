@@ -18,7 +18,8 @@ self.addEventListener('install', e => {
 });
 self.addEventListener('activate', e => e.waitUntil((async () => {
   const names = await caches.keys();
-  await Promise.all(names.filter(n => OLD.includes(n)).map(n => caches.delete(n)));   // the old app's copy
+  // the old app's copy; the other team's app may keep its own in the same cache, so only this app's part goes
+  await Promise.all(names.filter(n => OLD.includes(n)).map(async n => { const o = await caches.open(n); await Promise.all((await o.keys()).filter(r => r.url.startsWith(self.registration.scope)).map(r => o.delete(r))); }));
   const c = await caches.open(FILES), keep = new Set(CORE.map(u => new URL(u, self.registration.scope).pathname));
   // code from older versions goes; pictures and fonts stay
   await Promise.all((await c.keys()).filter(r => /\.(js|css)$/.test(new URL(r.url).pathname) && !keep.has(new URL(r.url).pathname)).map(r => c.delete(r)));
@@ -40,6 +41,8 @@ self.addEventListener('fetch', e => {
     e.respondWith(caches.open(FILES).then(async c => { const hit = await c.match(u.origin + u.pathname); if (hit) return hit; const res = await fetch(r); if (res.ok) c.put(u.origin + u.pathname, res.clone()); return res; }));
   } else if (r.mode === 'navigate' && (u.origin + u.pathname) === PAGE) {
     e.respondWith(page(e, r));
+  } else if (r.mode === 'navigate' && u.href.startsWith(PAGE + 'index%20Cleary.html')) {
+    e.respondWith(Response.redirect(PAGE + u.search, 302));   // old links and notifications; the browser keeps the part after #
   } else if (u.pathname.endsWith('version.json')) {
     e.respondWith(fetch(r.url, { cache: 'no-store' }));
   }
