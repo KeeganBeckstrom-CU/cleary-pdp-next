@@ -34,3 +34,7 @@ If an edit no longer matches the app's code, the build stops and names it. If a 
 Build with `--live` and publish the contents of `docs` in place of the site files. Keep `push/` and `.github/`: the reminders run from them.
 `index Cleary.html` stays as a forwarder, so old links, home-screen icons and notifications still work.
 The site must stay on the same github.io address as the Pitching Lab, because it reads the Lab's data from there.
+
+## Redesigns
+
+`redesigns/` has three working previews of a new look. See its README.
