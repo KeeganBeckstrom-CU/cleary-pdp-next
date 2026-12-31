@@ -22,7 +22,7 @@ Everything is committed and pushed. Nothing is half finished.
 - Clubhouse: one main card, four tiles (Chat, Schedule, Opponents, Stats) and one menu.
 - Every page has a Clubhouse back button. The old bars are gone.
 - Stats holds Leaderboards, Statistics and Pitching Lab. Coach's View has A:C inside Workload.
-- Opponents: the Lab's 2027 Opponents sheet, made for a phone, for all 16 teams.
+- Opponents: the Lab's own phone page for its 2027 opponents, for all 16 teams, in a frame.
   - Coaches: Lineup, Hitters, Pitchers, Stats. They can edit the lineup, bat path, hitter type, notes, number, batting side and roster, and print.
   - Pitchers: read only. They see notes, bat paths, hitter types and lineup spots. Hitter backgrounds are coaches only.
 
@@ -47,7 +47,7 @@ These were tested only with a stand-in database.
 - **Live app:** read its `CLAUDE.md`. Edit `app/index Cleary.html` and `screens/`, run `./build.sh`, commit everything, push `main`. Pushing `main` publishes, so get a clear go-ahead first. Fetch first; others push there too.
 - **Build tool:** Blood 0.0.28, `sh tools/install/install.sh --version 0.0.28` from github.com/anomalyco/blood.
 - **Test site:** copy the live repo's `builder/` and `screens/` here, build to `docs/` without `--live` (see README), push `main`. The SRC folder needs `app/index Cleary.html` copied to its top level as `index Cleary.html`; `tests/pv.sh` shows how.
-- **Scouting sheet code:** from "Opponent scouting" in `app/index Cleary.html`. Data comes from the Lab at run time through `LabVault`, so a new Lab build shows up without touching the app. Lineups and notes live in `team_data`, row `opp_edits`, shared with the Lab's `js/opp27.js`; keep the same name keys and fields. Unsent edits wait in the browser under `clyOppWait`.
+- **Opponents code:** from "Opponents: the Pitching Lab's own phone page" in `app/index Cleary.html`. The Lab's `js/opp27.js` and styles run in a frame, so a new Lab build shows up without touching the app. The app gives it the sign-in and the locked data, and queues saves (`clyOppWait`) that could not be sent. Lineups and notes are in `team_data`, row `opp_edits`, shared with the Lab.
 - **Tests:** `tests/` holds the browser checks and the stand-in database. They have fixed scratch paths at the top that need changing, and need `playwright` and `@supabase/supabase-js`. `edit.js` covers the sheet (lineup, notes, no signal, two coaches), `vault.js` the locked reports, `upgrade3.js` updating and offline, `signin.js` and `coachlog3.js` sign-in and saving. `edit.js` and `vault.js` need the Lab locked with throwaway keys: run `tools/publish.py` in `cleary-lab-data` into a scratch folder with a test key file. Never commit that output.
 
 ## Undo
