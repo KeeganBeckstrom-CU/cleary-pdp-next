@@ -2,7 +2,7 @@
 <html lang="en" data-theme="dark">
 <head>
 <script>/* STEP 3: paste your Supabase Project URL and Publishable key between the quotes on the next 2 lines */
-window.APP_BUILD='4da8a53e41';
+window.APP_BUILD='023d4eab7f';
 window.WLN_SUPABASE_URL = ''; window.PREVIEW_DB = 'https://bxnxbyulbjnlkydcmppn.supabase.co'; // preview.js turns it on once saving is blocked
 window.WLN_SUPABASE_KEY = 'sb_publishable_8H49HwXFPXTBM4KvjLSGGg_J0J2ZhGI';
 (function(){ var P=Storage.prototype,K='pdpnext:'; ['getItem','setItem','removeItem'].forEach(function(n){ var f=P[n]; P[n]=function(k,v){ return n==='setItem'?f.call(this,K+k,v):f.call(this,K+k); }; }); })();
@@ -261,21 +261,36 @@ window.PDP_TEAM = 'cu'; /* this database also holds WLN (team 'wln'); Cleary scr
 <script defer src="part-2.3d0ee63411.js"></script>
 <script defer src="part-3.bd4fa2e6c2.js"></script>
 <script defer src="part-4.a118ed000c.js"></script>
-<script defer src="part-5.68f09fcc0c.js"></script>
+<script defer src="part-5.70cea6c962.js"></script>
 
-<script defer src="part-6.8612dd5203.js"></script>
+<script>
+// One design for every screen and every person: the color blends. The design picker is gone, and what someone had picked before is cleared.
+(function(){
+  const TITLE={'coach-view':"CLEARY PITCHING · COACH'S VIEW",clubhouse:'CLEARY PITCHING · HOME',home:'CLEARY PITCHING · MY WEEK','daily-work':"CLEARY PITCHING · TODAY'S WORK",'personal-plan':'CLEARY PITCHING · DAILY LOG',leaders:'CLEARY PITCHING · LEADERBOARDS'};
+  const look=s=>s==='clubhouse'?'show':'standard';
+  try{ localStorage.removeItem('lkLooks1'); }catch(e){}
+  function apply(){
+    for(const s in TITLE){ const m=document.getElementById('tab-'+s); if(!m) continue; m.classList.add('lk-'+look(s)); const c=m.querySelector(':scope>.content'); if(c) c.dataset.lkt=TITLE[s]; }
+    const t=document.body.dataset.tab; if(TITLE[t]) document.body.dataset.lk=look(t); else delete document.body.dataset.lk;
+  }
+  new MutationObserver(apply).observe(document.body,{attributes:true,attributeFilter:['data-tab']});
+  apply();
+  window.LK_APPLY=apply;
+})();
 
-<script defer src="part-7.939ec79922.js"></script>
-<script defer src="part-8.c6c495299b.js"></script>
-<script defer src="part-9.f9ee785afc.js"></script>
-<script defer src="part-10.2fadd9cefb.js"></script>
-<script defer src="part-11.be5c2b1727.js"></script>
+</script>
 
-<script defer src="part-12.2f4ac65e99.js"></script>
-<script defer src="part-13.12d0dd324f.js"></script>
-<script defer src="part-14.b531050169.js"></script>
-<script defer src="part-15.70e83393e6.js"></script>
+<script defer src="part-6.939ec79922.js"></script>
+<script defer src="part-7.c6c495299b.js"></script>
+<script defer src="part-8.f9ee785afc.js"></script>
+<script defer src="part-9.2fadd9cefb.js"></script>
+<script defer src="part-10.be5c2b1727.js"></script>
 
-<script defer src="part-16.fa2608fda1.js"></script>
+<script defer src="part-11.2f4ac65e99.js"></script>
+<script defer src="part-12.12d0dd324f.js"></script>
+<script defer src="part-13.b531050169.js"></script>
+<script defer src="part-14.70e83393e6.js"></script>
+
+<script defer src="part-15.e117929a0a.js"></script>
 </body>
 </html>
