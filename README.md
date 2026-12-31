@@ -40,3 +40,7 @@ The live app is now built this way in its own repo. [Cleary-PDP-s](https://githu
 ## Redesigns
 
 `redesigns/` has three working previews of a new look. See its README.
+
+## Picking this up
+
+`HANDOFF.md` has the current state, what is left and how to continue. `tests/` holds the browser checks.

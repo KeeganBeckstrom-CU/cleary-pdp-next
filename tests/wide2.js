@@ -1,0 +1,8 @@
+const {chromium}=require('playwright');const serve=require('./serve');const S='/tmp/claude-0/s/673366630951/scratchpad/';
+(async()=>{const s=await serve(S+'v3/site',9301);const b=await chromium.launch({args:['--host-resolver-rules=MAP * ~NOTFOUND , EXCLUDE localhost']});
+await Promise.all([['player',340],['coach',340],['player',820],['coach',820]].map(async([who,w])=>{const c=await b.newContext({viewport:{width:w,height:800},serviceWorkers:'block'});const p=await c.newPage();const e=[];p.on('pageerror',x=>e.push(x.message));
+await p.addInitScript(who=>{localStorage.setItem('pdpnext:demo','1');localStorage.setItem('pdpnext:clyPickSkip','1');if(who!=='coach')localStorage.setItem('pdpnext:clySched2',JSON.stringify({pid:'test',name:'Test Pitcher',weeks:{},overrides:{}}))},who);
+await p.goto('http://localhost:9301/');await p.waitForTimeout(1200);const o=[];
+for(const t of (who==='coach'?['clubhouse','coach-view','chat','pens','schedule','opponents','leaders','stats','lab','home','cheats']:['clubhouse','daily-work','personal-plan','home','chat','schedule','opponents','leaders','stats','profile'])){await p.evaluate(t=>location.hash='#'+t,t);await p.waitForTimeout(500);
+o.push(t+':'+await p.evaluate(()=>{const W=innerWidth,bad=[...document.querySelectorAll('body *')].filter(x=>{if(!x.offsetParent)return 0;const r=x.getBoundingClientRect();if(r.right<=W+2||!r.width)return 0;for(let a=x.parentElement;a;a=a.parentElement){const o=getComputedStyle(a).overflowX;if(o!=='visible')return 0}return 1});return document.documentElement.scrollWidth-W+(bad.length?' '+bad.slice(0,3).map(x=>x.tagName+'.'+x.className).join(','):'')}))}
+console.log(who,w,o.join(' | '),'err',e.join())}));process.exit()})()

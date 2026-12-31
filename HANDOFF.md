@@ -1,0 +1,55 @@
+# Handoff: December 31, 2026
+
+## Start here next time
+
+Paste this into a new Claude Code session:
+
+> Read HANDOFF.md in KeeganBeckstrom-CU/cleary-pdp-next, then add the repos it names. Next I want to: (pick from "Not done yet")
+
+## Where things stand
+
+| Site | State |
+|---|---|
+| [Cleary, live](https://keeganbeckstrom-cu.github.io/Cleary-PDP-s/) | New look and full scouting sheet, build `463cdb28c1`, commit `5a7b32b` |
+| [Test site](https://keeganbeckstrom-cu.github.io/cleary-pdp-next/) | Same version. It reads real data after sign-in and never saves |
+| [WLN, live](https://keeganbeckstrom-cu.github.io/WLN-Pitching/) | Still the older look. Commit `0ce6008` |
+
+Everything is committed and pushed. Nothing is half finished.
+
+## What changed on Cleary
+
+- Pitching Lab colors: dark navy, clear blue and red.
+- Clubhouse: one main card, four tiles (Chat, Schedule, Opponents, Stats) and one menu.
+- Every page has a Clubhouse back button. The old bars are gone.
+- Stats holds Leaderboards, Statistics and Pitching Lab. Coach's View has A:C inside Workload.
+- Opponents: the Lab's 2027 Opponents sheet, made for a phone, for all 16 teams.
+  - Coaches: Lineup, Hitters, Pitchers, Stats. They can edit the lineup, bat path, hitter type, notes, number, batting side and roster, and print.
+  - Pitchers: read only. They see notes, bat paths, hitter types and lineup spots. Hitter backgrounds are coaches only.
+
+## Check with a real sign-in
+
+These were tested only with a stand-in database.
+
+1. Coach: open a team already worked on in the Lab. The lineup and notes should be there.
+2. Coach: type a note, close the app, reopen it. It should still be there, and in the Lab.
+3. Pitcher: open that team and read the note. "Did not load" means his Lab access is not set up.
+4. Open Stats, then Statistics and Pitching Lab. Real numbers should show.
+
+## Not done yet
+
+1. **WLN new look**, in its black and maroon. Offered, not decided.
+2. **False "Saved"**: logging a day for a pitcher with no account says "Saved", but nothing is kept. Offered, not decided.
+3. Lab's own page shows an extra inch mark on heights (5'10""). Seen, not fixed; the app is right.
+
+## For the next session
+
+- **Repos:** `Cleary-PDP-s` (live app), `cleary-pdp-next` (this one, the test site), `WLN-Pitching`, `cleary-lab-data` (private Lab source). This repo and the live ones are public: never put scouting data or anything from `cleary-lab-data` in them.
+- **Live app:** read its `CLAUDE.md`. Edit `app/index Cleary.html` and `screens/`, run `./build.sh`, commit everything, push `main`. Pushing `main` publishes, so get a clear go-ahead first. Fetch first; others push there too.
+- **Build tool:** Blood 0.0.28, `sh tools/install/install.sh --version 0.0.28` from github.com/anomalyco/blood.
+- **Test site:** copy the live repo's `builder/` and `screens/` here, build to `docs/` without `--live` (see README), push `main`. The SRC folder needs `app/index Cleary.html` copied to its top level as `index Cleary.html`; `tests/pv.sh` shows how.
+- **Scouting sheet code:** from "Opponent scouting" in `app/index Cleary.html`. Data comes from the Lab at run time through `LabVault`, so a new Lab build shows up without touching the app. Lineups and notes live in `team_data`, row `opp_edits`, shared with the Lab's `js/opp27.js`; keep the same name keys and fields. Unsent edits wait in the browser under `clyOppWait`.
+- **Tests:** `tests/` holds the browser checks and the stand-in database. They have fixed scratch paths at the top that need changing, and need `playwright` and `@supabase/supabase-js`. `edit.js` covers the sheet (lineup, notes, no signal, two coaches), `vault.js` the locked reports, `upgrade3.js` updating and offline, `signin.js` and `coachlog3.js` sign-in and saving. `edit.js` and `vault.js` need the Lab locked with throwaway keys: run `tools/publish.py` in `cleary-lab-data` into a scratch folder with a test key file. Never commit that output.
+
+## Undo
+
+In `Cleary-PDP-s`, commit `195a890` is the live version from before the new look and scouting sheet. Restore its files in a new commit and push `main`; do not rewrite history. Lineups and notes are in the database, so they stay.
