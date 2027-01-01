@@ -60,7 +60,7 @@
       ${s.recs.length?`<div class="rc-r"><b>Recommended</b><ul>${s.recs.map(l=>`<li>${esc(l)}</li>`).join("")}</ul></div>`:""}</article>`;return`<div class="rc">
     <p class="ws-eye">${t.preview?"Preview · last 7 days so far":"Monday recap"}</p>
     <h3>Week of ${K(t.week_start)} – ${K(t.week_end)}</h3>
-    ${t.preview?'<p class="hint">This is what Monday’s recap would say right now. The real one comes out Monday at 8:00 AM.</p>':`<p class="hint">Made ${new Date(t.made).toLocaleString([],{weekday:"short",month:"numeric",day:"numeric",hour:"numeric",minute:"2-digit"})}.</p>`}
+    ${t.preview?'<p class="hint">This is what Monday’s recap would say right now. The real one comes out Monday at 8:00 AM.</p>':`<p class="hint">Made ${new Date(t.made).toLocaleString("en-US",{weekday:"short",month:"numeric",day:"numeric",hour:"numeric",minute:"2-digit"})}.</p>`}
     <div class="rc-tiles"><div><b>${e.logged5}<small>/${e.n}</small></b><span>logged 5+ days</span></div><div><b>${e.logPct}%</b><span>of throwing days logged</span></div><div class="${e.red?"bad":""}"><b>${e.red}</b><span>red flags</span></div><div class="${e.watch?"warn":""}"><b>${e.watch}</b><span>to watch</span></div><div><b>${U(e.avgActual)}<small> / ${U(e.avgPlanned)}</small></b><span>staff A:C actual / planned</span></div></div>
     ${t.teamRecs.length?`<div class="rc-r team"><b>For the staff</b><ul>${t.teamRecs.map(s=>`<li>${esc(s)}</li>`).join("")}</ul></div>`:""}
     ${a.length?`<h4>Red flags · ${a.length}</h4>${a.map(r).join("")}`:'<p class="rc-ok">✓ No red flags last week.</p>'}
