@@ -60,7 +60,7 @@ These were tested only with a stand-in database.
 - **Going live, in order:** merge PR #7 and publish the Lab (`tools/publish.py`), fetch `main` of `Cleary-PDP-s` and merge it into the branch if another coach has shipped, run `./build.sh`, take out pieces of builds that were never live, merge PR #10. Pitchers do not see the cards until a coach taps Release on the Cards page.
 - **Opponent data:** never in this repo or any public one. Pages read it from the Lab after sign-in. The sample view uses made-up teams and players.
 - **Rules:** Balk or Not, 20 Seconds and the mound visit count follow the 2027-28 NCAA rule book, which the NAIA plays by.
-- **Bugs fixed here that the live app still has:** a log saved with no signal could be lost, typed text could run as code on a coach's page, "Loading your account" stuck with no signal, two coaches changing the same pitcher's week, one pitcher on two devices, and chat Reply closing the keyboard. WLN has the first two.
+- **Fixes:** this version also fixes problems in the live app's saving, sign-in and chat. The list is in the project's private notes.
 - **Tests and working files:** in the project's private files, `season-tools/dev/`.
 
 ## Undo
