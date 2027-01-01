@@ -50,6 +50,19 @@ These were tested only with a stand-in database.
 - **Opponents code:** from "Opponents: the Pitching Lab's own phone page" in `app/index Cleary.html`. The Lab's `js/opp27.js` and styles run in a frame, so a new Lab build shows up without touching the app. The app gives it the sign-in and the locked data, and queues saves (`clyOppWait`) that could not be sent. Lineups and notes are in `team_data`, row `opp_edits`, shared with the Lab.
 - **Tests:** `tests/` holds the browser checks and the stand-in database. They have fixed scratch paths at the top that need changing, and need `playwright` and `@supabase/supabase-js`. `edit.js` covers the sheet (lineup, notes, no signal, two coaches), `vault.js` the locked reports, `upgrade3.js` updating and offline, `signin.js` and `coachlog3.js` sign-in and saving. `edit.js` and `vault.js` need the Lab locked with throwaway keys: run `tools/publish.py` in `cleary-lab-data` into a scratch folder with a test key file. Never commit that output.
 
+## Season and practice tools (Jan 1, 2027, test site only)
+
+**Not live.** Draft PR #10 in `Cleary-PDP-s` holds the built app, and draft PR #7 in `cleary-lab-data` holds the locked sports cards. Both wait for Keegan's yes.
+
+- **Code:** one block in `app/index Cleary.html` on branch `claude/project-thread-rod7n3`, between `season and practice tools: start` and `: end`. Each page is its own script in there and shares helpers through `window.PX`.
+- **Pages:** Game Chart, At Practice (with Compete, Who Can Pitch, Bullpen Order, Partners, Radar, Practice Clock, Locker Room Board), This Series (with Pitching Plan, Trip Sheet, Game Jobs), Game Day, Games, Look It Up, My Outings, Cards, Find and What Pitchers See.
+- **Data:** no database change. Shared rows are in `team_data` (`chart_`, `series_`, `order_`, `rot_`, `jobs_`, `cards_out` and so on): coaches write, pitchers read. A pitcher's own things are in his settings and his log.
+- **Going live, in order:** merge PR #7 and publish the Lab (`tools/publish.py`), fetch `main` of `Cleary-PDP-s` and merge it into the branch if another coach has shipped, run `./build.sh`, take out pieces of builds that were never live, merge PR #10. Pitchers do not see the cards until a coach taps Release on the Cards page.
+- **Opponent data:** never in this repo or any public one. Pages read it from the Lab after sign-in. The sample view uses made-up teams and players.
+- **Rules:** Balk or Not, 20 Seconds and the mound visit count follow the 2027-28 NCAA rule book, which the NAIA plays by.
+- **Bugs fixed here that the live app still has:** a log saved with no signal could be lost, typed text could run as code on a coach's page, "Loading your account" stuck with no signal, two coaches changing the same pitcher's week, one pitcher on two devices, and chat Reply closing the keyboard. WLN has the first two.
+- **Tests and working files:** in the project's private files, `season-tools/dev/`.
+
 ## Undo
 
 In `Cleary-PDP-s`, commit `195a890` is the live version from before the new look and scouting sheet. Restore its files in a new commit and push `main`; do not rewrite history. Lineups and notes are in the database, so they stay.
