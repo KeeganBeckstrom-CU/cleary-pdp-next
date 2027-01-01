@@ -72,6 +72,7 @@ These were tested only with a stand-in database.
 - **Today's Ten** takes turns through each question list in a fixed order (`turn` in `games.js`); add new questions at the end of a list.
 - **Team Quiz** (`#teamquiz`, `quiz.js`, from Games): a coach runs ten questions, pitchers answer on their phones. Row `tq_live` holds only the question that is up; the right answer is added when time is up. Answers are in each pitcher's `S.pxtq`. The coach's phone keeps the quiz and the score (`clyPXtq`). Only the top five are ever named.
 - **Look It Up** prints a one-page stat sheet for coaches (`wall()` in `learn.js`).
+- **Whose Pitch?** (`whoseQ` in the games code): our own pitchers' fall speed and movement, from the same table as the player cards. Needs at least 5 throws of a pitch. **Card of the day** (`PXPK.ofDay`): a slide on the locker room board, only after the cards are released.
 - **Weak signal:** a signed-in phone waits 4 seconds for an answer, then opens from its own copy and shows "No signal". When the late answer comes (`first.then` next to `inTime` in the sign-in code) the real data takes over. Tests: `l-exp2.js`, `l-slowin.js`, `l-expsend.js`.
 - **Updates:** when a new build is out the app refreshes itself, but waits while someone is typing, has a form open or is in a game (`midTask()` in the app). It then happens on the next page change.
 - **Pop-ups:** a tap outside keeps the pop-up open if words were typed (`leaveSheet()`). Short messages (`toast`) sit above pop-ups.
