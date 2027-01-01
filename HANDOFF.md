@@ -72,6 +72,9 @@ These were tested only with a stand-in database.
 - **Today's Ten** takes turns through each question list in a fixed order (`turn` in `games.js`); add new questions at the end of a list.
 - **Team Quiz** (`#teamquiz`, `quiz.js`, from Games): a coach runs ten questions, pitchers answer on their phones. Row `tq_live` holds only the question that is up; the right answer is added when time is up. Answers are in each pitcher's `S.pxtq`. The coach's phone keeps the quiz and the score (`clyPXtq`). Only the top five are ever named.
 - **Look It Up** prints a one-page stat sheet for coaches (`wall()` in `learn.js`).
+- **Updates:** when a new build is out the app refreshes itself, but waits while someone is typing, has a form open or is in a game (`midTask()` in the app). It then happens on the next page change.
+- **Pop-ups:** a tap outside keeps the pop-up open if words were typed (`leaveSheet()`). Short messages (`toast`) sit above pop-ups.
+- **Sample view:** the last lines of `find.js` redraw the first page, because the app draws it before these tools have loaded.
 - **Data:** no database change. Shared rows are in `team_data` (`chart_`, `series_`, `order_`, `rot_`, `jobs_`, `cards_out` and so on): coaches write, pitchers read. A pitcher's own things are in his settings and his log. What a pitcher charts (a game in `gch`, a teammate's bullpen in `pbc`) stays in his settings until a coach adds it.
 - **Going live, in order:** merge PR #7 and publish the Lab (`tools/publish.py`), fetch `main` of `Cleary-PDP-s` and merge it into the branch if another coach has shipped, run `./build.sh`, take out pieces of builds that were never live, merge PR #10. Pitchers do not see the cards until a coach taps Release on the Cards page.
 - **Opponent data:** never in this repo or any public one. Pages read it from the Lab after sign-in. The sample view uses made-up teams and players.
