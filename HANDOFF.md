@@ -65,6 +65,8 @@ These were tested only with a stand-in database.
 
 ## Undo
 
+- **Going back after the new version has been used is safe** (tested Jan 1, 2027 in both directions with a signed-in pitcher and coach): the version that was live on Dec 31 opens, ignores what it does not know, keeps every log and setting, and the new version finds everything again afterwards. Use a new build number when you put an old version back, or phones will not pick it up.
+
 In `Cleary-PDP-s`, commit `195a890` is the live version from before the new look and scouting sheet. Restore its files in a new commit and push `main`; do not rewrite history. Lineups and notes are in the database, so they stay.
 
 ## Chat and phone alerts (Dec 31, 2026, live)
