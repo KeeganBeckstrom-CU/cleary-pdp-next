@@ -55,8 +55,8 @@ These were tested only with a stand-in database.
 **Not live.** Draft PR #10 in `Cleary-PDP-s` holds the built app, and draft PR #7 in `cleary-lab-data` holds the locked sports cards. Both wait for Keegan's yes.
 
 - **Code:** one block in `app/index Cleary.html` on branch `claude/project-thread-rod7n3`, between `season and practice tools: start` and `: end`. Each page is its own script in there and shares helpers through `window.PX`.
-- **Pages:** Game Chart, At Practice (with Compete, Who Can Pitch, Bullpen Order, Partners, Radar, Practice Clock, Locker Room Board), This Series (with Pitching Plan, Trip Sheet, Game Jobs), Game Day, Games, Look It Up, My Outings, Cards, Find and What Pitchers See.
-- **Data:** no database change. Shared rows are in `team_data` (`chart_`, `series_`, `order_`, `rot_`, `jobs_`, `cards_out` and so on): coaches write, pitchers read. A pitcher's own things are in his settings and his log.
+- **Pages:** Game Chart, At Practice (with Compete, Who Can Pitch, Bullpen Order, Partners, Radar, Practice Clock, Chart a Bullpen, Locker Room Board), This Series (with Pitching Plan, Trip Sheet, Game Jobs), Game Day, Games, Look It Up, My Outings, Cards, Your Month, Find and What Pitchers See.
+- **Data:** no database change. Shared rows are in `team_data` (`chart_`, `series_`, `order_`, `rot_`, `jobs_`, `cards_out` and so on): coaches write, pitchers read. A pitcher's own things are in his settings and his log. What a pitcher charts (a game in `gch`, a teammate's bullpen in `pbc`) stays in his settings until a coach adds it.
 - **Going live, in order:** merge PR #7 and publish the Lab (`tools/publish.py`), fetch `main` of `Cleary-PDP-s` and merge it into the branch if another coach has shipped, run `./build.sh`, take out pieces of builds that were never live, merge PR #10. Pitchers do not see the cards until a coach taps Release on the Cards page.
 - **Opponent data:** never in this repo or any public one. Pages read it from the Lab after sign-in. The sample view uses made-up teams and players.
 - **Rules:** Balk or Not, 20 Seconds and the mound visit count follow the 2027-28 NCAA rule book, which the NAIA plays by.
@@ -67,8 +67,8 @@ These were tested only with a stand-in database.
 
 In `Cleary-PDP-s`, commit `195a890` is the live version from before the new look and scouting sheet. Restore its files in a new commit and push `main`; do not rewrite history. Lineups and notes are in the database, so they stay.
 
-## Chat and phone alerts (Dec 31, 2026, app live; waits on chat.sql)
+## Chat and phone alerts (Dec 31, 2026, live)
 - Code: last script in cleary-pdp-s `app/index Cleary.html` ("Chat and alerts"), styles at the end of `screens/screens.css`. Class names start with `nc-` because `ct-` is taken by Coach's Cheats and the old chat.
-- Database: `push/chat.sql` (safe to run twice). Everything goes through its functions; the tables are closed. Until it has been run, the app keeps the old chat and shows no bell.
+- Database: `push/chat.sql` (safe to run twice). Everything goes through its functions; the tables are closed. It was run on the live database on Dec 31, 2026.
 - Sender: `push/notify.mjs`, run by the GitHub job "Phone alerts", which the database starts with the token saved by morning_cron.sql. The 9 AM and Monday words are in `push/words.mjs`; both change Cleary only.
-- Only setup step left: run chat.sql once in Supabase. The preview uses made-up pitchers kept on the phone.
+- Setup is finished. The preview uses made-up pitchers kept on the phone.
